@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Giza Night - Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #060a20;
+      --panel: #0a0f33;
+      --panel2: #11184f;
+      --line: #2c3490;
+      --ink: #f1efff;
+      --dim: #aaa8cf;
+      --gold: #fff0b8;
+      --ok: #77dda5;
+      --bad: #ff7b8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #060a20 0%, #10164a 58%, #090d2e 100%);
+      color: var(--ink);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 48px; }
+    .hero {
+      min-height: 220px;
+      display: flex;
+      align-items: flex-end;
+      border-bottom: 3px solid var(--line);
+      margin-bottom: 24px;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 82% 34%, #fff5c4 0 38px, transparent 39px),
+        radial-gradient(circle at 82% 34%, #929ae6 0 58px, transparent 59px),
+        linear-gradient(155deg, transparent 0 57%, #171d58 58% 66%, transparent 67%),
+        linear-gradient(205deg, transparent 0 55%, #242a70 56% 68%, transparent 69%);
+    }
+    h1 { margin: 0; color: var(--gold); font-size: clamp(24px, 7vw, 44px); }
+    .quiz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .quiz-head h2 { margin: 0; color: var(--gold); }
+    .snd {
+      border: 2px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .prog { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin: 12px 0; }
+    .prog i { height: 8px; background: #1a2060; }
+    .prog i.done { background: #c2ad84; }
+    .prog i.now { background: var(--gold); }
+    .qbox {
+      background: var(--panel);
+      border: 3px solid var(--line);
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+    .qmeta { display: flex; justify-content: space-between; color: var(--dim); direction: ltr; }
+    .qtext { margin: 0; font-size: clamp(19px, 4.5vw, 24px); line-height: 1.7; }
+    .opts { display: grid; gap: 12px; }
+    .opt, .next, .again {
+      border: 2px solid var(--line);
+      background: var(--panel2);
+      color: var(--ink);
+      text-align: right;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    .opt[aria-disabled="true"] { cursor: default; color: var(--dim); }
+    .opt.ok { background: #10382f; border-color: var(--ok); color: #fff; }
+    .opt.bad { background: #451a38; border-color: var(--bad); color: #fff; }
+    .fb { display: grid; gap: 5px; background: #080c2b; padding: 13px 14px; line-height: 1.8; }
+    .fb strong { color: var(--ok); }
+    .fb.bad strong { color: var(--bad); }
+    .next, .again {
+      justify-self: start;
+      text-align: center;
+      background: var(--gold);
+      color: #10143a;
+      font-weight: 700;
+    }
+    .score { color: var(--gold); font-size: clamp(28px, 8vw, 44px); direction: ltr; text-align: right; }
+    .msg { margin: 0; line-height: 1.8; font-size: 19px; font-weight: 700; }
+    .missed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .missed li { background: #080c2b; padding: 12px; line-height: 1.7; }
+    .missed b, .missed span { display: block; }
+    .missed span { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero"><h1>Giza Night - تاريخ مصر</h1></header>
+    <section lang="ar" dir="rtl" aria-labelledby="qh">
+      <div class="quiz-head">
+        <h2 id="qh">التدريب التقييمي</h2>
+        <button type="button" class="snd" id="snd" aria-pressed="true">Sound on</button>
+      </div>
+      <p>تاريخ ثانوية عامة · كل جولة 20 سؤالًا مختلفًا</p>
+      <div class="prog" id="prog" aria-hidden="true"></div>
+      <div class="qbox" id="qbox"></div>
+    </section>
+  </main>
+  <script>
+  (function () {
+    var N = 20;
+    var B = [
+      ['يعكس اهتمام الدول الأوروبية بمصر في القرن التاسع عشر أهمية موقعها الاستراتيجي؛ لأنه ...','ممر يربط أوروبا وآسيا وإفريقيا',['مركز إنتاج صناعي أوروبي','مصدر يهودي رئيسي فقط','جزيرة معزولة عن التجارة'], 'موقع مصر جعلها حلقة وصل بين القارات والطرق البحرية.'],
+      ['الهدف الأساسي من الحملة الفرنسية على مصر عام 1798م كان ...','قطع الطريق التجاري على بريطانيا واستكشاف مصر',['نشر الإسلام في أوروبا','إنشاء اتحاد مع المماليك','دعم الدولة العثمانية'], 'تابعت فرنسا أهدافًا سياسية واقتصادية وعلمية.'],
+      ['فك رموز حجر رشيد أسهم في أن يعرف العالم تاريخ مصر القديمة؛ وذلك بفضل عالم يدعى ...','شامبليون',['محمد علي','سعد زغلول','رفاعة الطهطاوي'], 'نجح شامبليون في قراءة الكتابة الهيروغليفية.'],
+      ['اتفاقية بلطة ليمان عام 1838م ترتب عليها غالبًا ...','فتح السوق المصرية أمام التجارة الأوروبية وضعف الصناعة المحلية',['تأسيس جامعة الأزهر','تحرير السودان بالكامل','استقلال مصر عن الدولة العثمانية'], 'فرضت الاتفاقية نظام التجارة الحرة وأضعفت الاحتكار المحلي.'],
+      ['معاهدة لندن 1840م حدّت من مشروع محمد علي بإلزامه بـ ...','تسليم بعض الأراضي والتقيد بحجم الجيش',['نقل حكم مصر إلى فرنسا','إنهاء الأسرة العلوية','إلغاء قناة السويس'], 'قيدت المعاهدة توسيعات محمد علي وإمكانيات جيشه.'],
+      ['نشأة الصندوق الدين والرقابة المالية الثنائية في مصر كانا نتيجتين مباشرة لـ ...','تراكم ديون الخديو إسماعيل والتدخل الأوروبي في المالية',['الانتفاضة العرابية','الفتح الإسلامي','تأسيس حركة الضباط الأحرار'], 'استخدم الدائنون أداة الدين للسيطرة على القرار المالي المصري.'],
+      ['الاحتلال البريطاني لمصر بدأ فعليًا عام ...','1882م',['1798م','1914م','1952م'], 'دخلت القوات البريطانية مصر واحتلت القاهرة.'],
+      ['التيار الإصلاحي الذي عرف ربط التحديث بالتراث دشنه على وجه خاص ...','رفاعة الطهطاوي',['جمال عبد الناصر','عمر المختار','محمد أحمد المهدي'], 'دعا الطهطاوي إلى الاستفادة من العلوم الحديثة مع الحفاظ على الهوية.'],
+      ['جمال الدين الأفغاني ارتبط فكره أساسًا بـ ...','الوعي الإسلامي ومقاومة الاستعمار',['تطوير الزراعة المصرية فقط','الموالاة للفاطميين','إنشاء الأحزاب الليبرالية'], 'جمع الأفغاني بين الإصلاح الديني والسياسي ومقاومة التدخل الأجنبي.'],
+      ['الثورة العرابية 1881م كان من شعاراتها الشهيرة ...','مصر للمصريين',['ليبيا للعرب','الخلافة الإسلامية','إفريقيا لأوروبا'], 'عبّر الشعار عن المطالبة بتقليل النفوذ الأجنبي والمشاركة الوطنية.'],
+      ['حزب الوفد برز من خلال قيادة ثورة 1919م بقيادة ...','سعد زغلول',['محمد علي','محمد عبده','أحمد عرابي'], 'قاد سعد زغلول الوفد المصري والمطالب الشعبية للاستقلال.'],
+      ['مشاركة المرأة في ثورة 1919م مثلت تغيرًا يدل على ...','اتساع قاعدة الوعي السياسي والحركة الوطنية',['نهاية الحركة الوطنية','إلغاء النضال السلمي','منحها الحق في الحكم مباشرة'], 'شاركت المرأة في المظاهرات والاحتجاجات والتنظيم.'],
+      ['أزمة القصر والاحتلال والأحزاب قبل 1952م أدت إلى ...','ضعف الثقة بالمؤسسات وفقدان الاستقرار',['قوة المؤسسات النيابية','نهاية الفساد','ازدهار التعددية'], 'تراكمت الأزمات السياسية والاجتماعية والاقتصادية.'],
+      ['حادثة 4 فبراير 1942م عكست ...','التدخل البريطاني المباشر في تكوين الحكومات المصرية',['دخول مصر حرب الاستقلال','تأميم قناة السويس','فوز حزب الوفد بثورة'], 'فرضت بريطانيا تشكيل وزارة الوفد بالقوة.'],
+      ['هزيمة العرب في فلسطين عام 1948م ساهمت في ...','دفع الضباط الأحرار إلى التفكير في تغيير النظام',['تعزيز سلطة القصر','نهاية الانتداب البريطاني','ضعف الوعي الوطني'], 'ظهر الفساد وسوء الإدارة كأسباب ساهمت في الفشل.'],
+      ['ثورة 23 يوليو 1952م كانت نقطة تحول لأنها ...','قامت بتغيير النظام الملكي وإعادة بناء الدولة',['أعادها الحكم العثماني','أنهت الملكية الدستورية دون إصلاحات','فصلت مصر عن إفريقيا'], 'تحولت مصر من الاستقلال الشكلي إلى إجراءات جذرية للإصلاح.'],
+      ['من أهداف ثورة 23 يوليو في المجال الاجتماعي القضاء على ...','الإقطاع والاحتكار والفقر',['التعليم العام','الحركة الوطنية','المشاركة الشعبية'], 'اتجهت الثورة إلى العدالة الاجتماعية وتحديد الملكية الزراعية والتعليم.'],
+      ['تأميم قناة السويس عام 1956م هدف إلى ...','استرداد مورد وطني سيادي وتعزيز الاستقلال الاقتصادي',['بيع القناة لبريطانيا','إلغاء الملاحة الدولية','تفكيك الاقتصاد المصري'], 'أصبح لمالكية القناة المصرية أهمية سيادية واقتصادية.'],
+      ['يُقصد بالاستعمار الجديد بصورة رئيسية ...','السيطرة الاقتصادية والتكنولوجية والإعلامية دون احتلال مباشر',['الاحتلال العسكري فقط','الانتقال إلى حكم المماليك','إلغاء التجارة العالمية'], 'يعتمد الاستعمار الجديد على أدوات غير مباشرة لتحقيق التبعية.'],
+      ['حرب الجيل الرابع تستهدف أساسًا ...','الوعي والرأي العام والبنية الاجتماعية',['الجيوش فقط','الحدود البرية فقط','الزراعة القديمة فقط'], 'تستخدم الإعلام والتكنولوجيا والشائعات وتأثير الخوارزميات.'],
+      ['الفقاعة المعلوماتية تعني أن المستخدم ...','يتعرض بصورة كبيرة لرأي يطابق وجهة نظره ويعزل عن الآراء الأخرى',['يتلقى الأخبار الرسمية فقط','يفقد الإنترنت نهائيًا','يتعلم لغة أجنبية كلها'], 'خوارزميات المنصات تعزز الانحياز وتضيق تنوع مصادر المعلومات.'],
+      ['القيادة الوهمية على وسائل التواصل هي شخصية ...','مصطنعة تستخدم لجذب الشباب وتفتيت الرأي العام',['ناجحة في الصناعة المصرية','عسكرية رسمية دائمًا','تدرس في جامعة الأزهر فقط'], 'قد تكون حسابًا مدعومًا لإظهار قيادات لا تعبر عن خبرة حقيقية.'],
+      ['المقاومة في المغرب بقيادة محمد عبد الكريم الخطابي كانت مقاومة ...','مسلحة شعبية ضد فرنسا وإسبانيا',['دبلوماسية داخل فرنسا فقط','طائفية ضد مصر','بحرية في المحيط الهادئ'], 'قاد محمد عبد الكريم ثورة الريف وواجه استعماراً أوروبيًا.'],
+      ['عمر المختار يرتبط بقيادته للمقاومة في ...','ليبيا ضد الاحتلال الإيطالي',['الجزائر ضد فرنسا','العراق ضد بريطانيا','السودان ضد فرنسا'], 'قاد عمر المختار مقاومة قبائل برقة.'],
+      ['إيطاليا لجأت في ليبيا إلى معسكرات الاعتقال وتهجير القبائل بهدف ...','تفكيك البنية الاجتماعية وإضعاف المقاومة',['تطوير الصناعة المحلية','تأسيس الديمقراطية','تحسين تعليم العرب'], 'استخدمت الإيطاليا القمع الجماعي لقطع روابط القبائل المقاومة.'],
+      ['الهيمنة الثقافية الفرنسية في المغرب اتسمت بإضعاف اللغة العربية والتعليم الديني ونشر ...','نظام تعليمي مزدوج لصالح الأوروبيين والطبقات الممتازة',['تعليم ديني شامل للجميع','اللغة العربية فقط','التعليم الصناعي الليبي'], 'أنشأت فرنسا امتيازات تعليمية وفرضت ثقافتها في المستعمرات.'],
+      ['الاستغلال الاقتصادي الفرنسي في الجزائر ركز على تحويل الزراعة نحو ...','الكروم والمحاصيل التي تخدم السوق الفرنسية',['الغذاء المحلي للحياة الجزائية','الإنتاج الصناعي الجزائري','الزراعة العضوية الشعبية'], 'استولت فرنسا على الأراضي وأعادت توجيه الإنتاج.'],
+      ['السيطرة البريطانية على مصر بعد 1882م اتسمت بأن الحكم المصري بقي شكليًا بينما بسطت بريطانيا ...','سيطرتها الفعلية عبر المستشارين والجيش والقرار السياسي',['سيطرتها على الدين فقط','حكمها المباشر بلا مؤسسات مصرية','سيادة القاهرة الكاملة على بريطانيا'], 'انتشرت السيطرة غير المباشرة مع إبقاء المؤسسات المصرية شكليًا.'],
+      ['القوة الناعمة المصرية تعتمد أساسًا على ...','الثقافة والإعلام والتعليم والسياسة والسردية الوطنية',['الاحتلال العسكري للدول','السيطرة على الإنترنت عالميًا','الاستعمار الاقتصادي'], 'تؤثر القوة الناعمة في صورة الدولة خارج حدودها دون قهر عسكري.'],
+      ['الدعم المصري للثورة الجزائرية كان متعددًا وشمل ...','الدبلوماسية والإعلام والتدريب والتمويل العسكري',['فرض الحكم المصري عليها','قصف المدن الفرنسية فقط','إلغاء الحركة الجزائرية'], 'دعم عبد الناصر الجزائر سياسيًا وإعلاميًا واقتصاديًا وعسكريًا.'],
+      ['إذاعة صوت العرب لعبت دورًا مهمًا في القضية العربية؛ لأنها ...','وصلت البرامج والنضال الثوري إلى شريحة واسعة في القنوات العربية',['كانت محطة موسيقى فقط','أغلقت أبواب الدعاية','دعمت الاستعمار الأوروبي'], 'نشرت المعلومات ودعم القضايا التحررية في القطر العربي.'],
+      ['مصر أصبحت مركزًا لنضال إفريقيا بسبب دورها في دعم التحرر الوطني، وهو دليل على أنها ...','بوابة إفريقيا للعالم وإحدى دوائر نفوذها الإقليمية',['قارة منفصلة تمامًا','دولة أوروبية','مستعمرة فرنسية'], 'موقعها وقيادتها الدبلوماسية أعطتاها دورًا في تحرير القارة.'],
+      ['التحالفات العسكرية العربية تهدف إلى ...','التنسيق الدفاعي المشترك وحماية الأمن العربي',['تفكيك دول الخليج','تنظيم التجارة النفطية فقط','إنشاء احتلال دائم'], 'اتفاقيات الدفاع المشترك تنظم التعاون العسكري والسياسي.'],
+      ['مبدأ عدم الانحياز يعني أن مصر لا تنضم قسرًا إلى معسكر غربي أو شرقي، بل تسعى إلى ...','حماية استقلال قرارها الوطني وإقامة علاقات متوازنة',['الانضمام إلى حلف بغداد','الاستعمار الفرنسي','فرض هيمنتها العسكرية'], 'تبنت مصر الاستقلال والحياد النسبي بين القوتين العظميين.'],
+      ['رفض مصر الانضمام لحلف بغداد عام 1955م يعبر عن ...','مبدأ عدم الانحياز واستقلال القرار الوطني',['محاولة الانضمام للكتلة الشرقية فقط','إلغاء الجيش المصري','دعم الاستعمار البريطاني'], 'رأت مصر أن الانضمام لحلف يربط قرارها بالمصالح الأجنبية.'],
+      ['مصر تتمتع بموقع جيوسياسي مميز لأنه يتقاطع فيه مع ...','الدوائر العربية والإسلامية والإفريقية',['الدوائر القطبية فقط','قارة أوروبا فقط','المحيط الهادئ فقط'], 'تقاطع الدوائر الثلاث أعطى مصر دورًا إقليميًا ودوليًا.'],
+      ['وجود قناة السويس إلى جانب الموقع الجغرافي للمصر يعزز أهميته لأنه يضيف ...','ممرًا ملاحيًا عالميًا ومركزًا للطاقة والتجارة',['جبلاً عسكريًا قويًا','حدودًا بين جنوبًا إفريقيا','بوابة محلية رياضية'], 'القناة أحد أهم الممرات البحرية في التجارة العالمية.'],
+      ['حماية الهوية الوطنية في مواجهة حروب الجيل الرابع مسؤولية مشتركة تشمل الأسرة والمؤسسات والإعلام؛ وهذا يحقق ...','الوعي والحصانة الفكرية والتماسك الاجتماعي',['محو الثقافة المحلية','عزل المواطنين عن العالم','تجاهل التعليم'], 'المجتمع الواعي يستطيع مقاومة التشويه والاستقطاب والفرقة.'],
+      ['أحد آثار التفكك الاجتماعي الذي تغذيه حروب الجيل الرابع هو ...','ضعف الثقة في الدولة وتصاعد الصراعات الداخلية',['تحقيق الوحدة الوطنية','نمو الاقتصاد المحلي مباشرة','توحيد الرأي العام'], 'الاستقطاب والشائعات تضعف الروابط المدنية وتزيد العداء الداخلي.']
+    ];
+    var box = document.getElementById('qbox');
+    var prog = document.getElementById('prog');
+    var sndBtn = document.getElementById('snd');
+    var set, idx, score, missed, locked;
+    var ac = null, soundOn = true;
+    try { soundOn = localStorage.getItem('giza-sound') !== 'off'; } catch (e) {}
+
+    function audio() {
+      if (!ac) {
+        try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+      }
+      if (ac && ac.state === 'suspended') ac.resume();
+      return ac;
+    }
+    function tone(freq, start, dur) {
+      if (!soundOn) return;
+      var a = audio();
+      if (!a) return;
+      var o = a.createOscillator(), g = a.createGain(), now = a.currentTime + start;
+      o.type = 'square';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.05, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(now); o.stop(now + dur);
+    }
+    function paintSnd() {
+      sndBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+      sndBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    }
+    sndBtn.addEventListener('click', function () {
+      soundOn = !soundOn;
+      try { localStorage.setItem('giza-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+      paintSnd();
+      if (soundOn) tone(660, 0, 0.08);
+    });
+    document.addEventListener('pointerdown', function () { audio(); }, { once: true });
+    paintSnd();
+
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function pickSet() {
+      var seen = [];
+      try { seen = JSON.parse(localStorage.getItem('giza-quiz-seen-v2') || '[]'); } catch (e) { seen = []; }
+      if (!Array.isArray(seen)) seen = [];
+      var all = B.map(function (_, i) { return i; });
+      var fresh = all.filter(function (i) { return seen.indexOf(i) < 0; });
+      if (fresh.length < N) {
+        seen = [];
+        fresh = all;
+      }
+      var pick = shuffle(fresh.slice()).slice(0, N);
+      try { localStorage.setItem('giza-quiz-seen-v2', JSON.stringify(seen.concat(pick))); } catch (e) {}
+      return pick.map(function (i) { return { q: B[i][0], a: B[i][1], w: B[i][2], e: B[i][3] }; });
+    }
+
+    function drawProg() {
+      prog.textContent = '';
+      for (var i = 0; i < N; i++) {
+        prog.appendChild(el('i', i < idx ? 'done' : (i === idx ? 'now' : '')));
+      }
+    }
+
+    function start() {
+      set = pickSet();
+      idx = 0;
+      score = 0;
+      missed = [];
+      render();
+    }
+
+    function render() {
+      box.textContent = '';
+      drawProg();
+      if (idx >= N) return result();
+      locked = false;
+      var d = set[idx];
+      var opts = shuffle([{ t: d.a, ok: true }].concat(d.w.map(function (t) { return { t: t, ok: false }; })));
+      var meta = el('div', 'qmeta');
+      meta.appendChild(el('span', '', 'Q ' + pad(idx + 1) + '/' + pad(N)));
+      meta.appendChild(el('span', '', 'Score ' + pad(score)));
+      box.appendChild(meta);
+      box.appendChild(el('p', 'qtext', d.q));
+
+      var list = el('div', 'opts');
+      var fb = el('div', 'fb');
+      fb.hidden = true;
+      fb.setAttribute('aria-live', 'polite');
+      var next = el('button', 'next', idx === N - 1 ? 'شوف النتيجة' : 'السؤال التالي');
+      next.type = 'button';
+      next.hidden = true;
+      var btns = [];
+
+      opts.forEach(function (o) {
+        var b = el('button', 'opt', o.t);
+        b.type = 'button';
+        btns.push({ b: b, o: o });
+        b.addEventListener('click', function () {
+          if (locked) return;
+          locked = true;
+          btns.forEach(function (x) {
+            x.b.setAttribute('aria-disabled', 'true');
+            if (x.o.ok) x.b.classList.add('ok');
+          });
+          var right = o.ok;
+          if (right) {
+            score++;
+            tone(660, 0, 0.08);
+            tone(880, 0.09, 0.08);
+          } else {
+            b.classList.add('bad');
+            missed.push({ q: d.q, a: d.a });
+            tone(220, 0, 0.18);
+          }
+          fb.className = 'fb' + (right ? '' : ' bad');
+          fb.textContent = '';
+          fb.appendChild(el('strong', '', right ? 'إجابة صحيحة' : 'إجابة غير صحيحة، الصحيح: ' + d.a));
+          fb.appendChild(document.createTextNode(d.e));
+          fb.hidden = false;
+          next.hidden = false;
+          next.focus();
+        });
+        list.appendChild(b);
+      });
+      next.addEventListener('click', function () { idx++; render(); });
+      box.appendChild(list);
+      box.appendChild(fb);
+      box.appendChild(next);
+    }
+
+    function result() {
+      box.appendChild(el('div', 'score', pad(score) + ' / ' + pad(N)));
+      var good = score >= 12;
+      var msg = score >= 18 ? 'ممتاز، مستواك قوي.' : (good ? 'نتيجة كويسة، راجع الأخطاء وابدأ جولة جديدة.' : 'محتاج مراجعة للدروس، وحاول من جولة جديدة.');
+      box.appendChild(el('p', 'msg', msg));
+      if (missed.length) {
+        box.appendChild(el('p', 'msg', 'راجع الأسئلة دي:'));
+        var ul = el('ul', 'missed');
+        missed.forEach(function (m) {
+          var li = el('li');
+          li.appendChild(el('b', '', m.q));
+          li.appendChild(el('span', '', 'الصحيح: ' + m.a));
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      var again = el('button', 'again', 'جولة جديدة من 20 سؤالًا');
+      again.type = 'button';
+      again.addEventListener('click', start);
+      box.appendChild(again);
+    }
+
+    start();
+  })();
+  </script>
+</body>
+</html>
